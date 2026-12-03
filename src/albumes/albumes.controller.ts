@@ -1,6 +1,7 @@
 import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
 import { AlbumesService } from './albumes.service.js';
 
+
 @Controller('albumes')
 export class AlbumesController {
   constructor(private readonly albumesService: AlbumesService) {}

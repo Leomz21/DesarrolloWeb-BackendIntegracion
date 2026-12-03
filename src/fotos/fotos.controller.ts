@@ -15,6 +15,8 @@ import { FotosService } from './fotos.service.js';
 import { CreateFotoDto } from './dto/create-foto.dto.js';
 import { UpdateFotoDto } from './dto/update-foto.dto.js';
 import { QueryFotosDto } from './dto/query-fotos.dto.js';
+import { Roles } from '../auth/decorators.js';
+import { Rol } from '../usuarios/entities/usuario.entity.js';
 
 @Controller('fotos') // ruta base: /fotos
 export class FotosController {
@@ -25,7 +27,7 @@ export class FotosController {
     return this.fotosService.findAll(filtro);
   }
 
-  @Post() // 201 Created por defecto
+  @Post()
   create(@Body() dto: CreateFotoDto) {
     return this.fotosService.create(dto);
   }
@@ -35,8 +37,9 @@ export class FotosController {
     return this.fotosService.update(id, dto);
   }
 
+  @Roles(Rol.ADMIN)
   @Delete(':id')
-  @HttpCode(HttpStatus.NO_CONTENT) // 204: éxito sin cuerpo
+  @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.fotosService.remove(id);
   }
