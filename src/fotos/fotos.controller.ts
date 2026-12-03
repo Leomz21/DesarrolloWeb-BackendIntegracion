@@ -15,7 +15,7 @@ import { FotosService } from './fotos.service.js';
 import { CreateFotoDto } from './dto/create-foto.dto.js';
 import { UpdateFotoDto } from './dto/update-foto.dto.js';
 import { QueryFotosDto } from './dto/query-fotos.dto.js';
-import { Roles } from '../auth/decorators.js';
+import { Roles, UsuarioActual } from '../auth/decorators.js';
 import { Rol } from '../usuarios/entities/usuario.entity.js';
 
 @Controller('fotos') // ruta base: /fotos
@@ -28,13 +28,20 @@ export class FotosController {
   }
 
   @Post()
-  create(@Body() dto: CreateFotoDto) {
-    return this.fotosService.create(dto);
+  create(
+    @Body() dto: CreateFotoDto,
+    @UsuarioActual() usuario: { sub: number },
+  ) {
+    return this.fotosService.create(dto, usuario.sub);
   }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateFotoDto) {
-    return this.fotosService.update(id, dto);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateFotoDto,
+    @UsuarioActual() usuario: { sub: number; rol: Rol },
+  ) {
+    return this.fotosService.update(id, dto, usuario);
   }
 
   @Roles(Rol.ADMIN)

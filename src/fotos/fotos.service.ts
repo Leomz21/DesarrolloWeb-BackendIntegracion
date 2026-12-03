@@ -1,8 +1,13 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, ILike, In, Repository } from 'typeorm';
 import { Foto } from './entities/foto.entity.js';
 import { Etiqueta } from './entities/etiqueta.entity.js';
+import { Rol } from '../usuarios/entities/usuario.entity.js';
 import { CreateFotoDto } from './dto/create-foto.dto.js';
 import { UpdateFotoDto } from './dto/update-foto.dto.js';
 
@@ -48,10 +53,11 @@ export class FotosService {
     return foto;
   }
 
-  async create({ albumId, etiquetas, ...datos }: CreateFotoDto) {
+  async create({ albumId, etiquetas, ...datos }: CreateFotoDto, autorId: number) {
     const foto = this.fotosRepo.create({
       ...datos,
       album: albumId ? { id: albumId } : null,
+      autor: { id: autorId },
       etiquetas: await this.buscarOCrearEtiquetas(etiquetas),
     });
     const guardada = await this.fotosRepo.save(foto);
@@ -67,8 +73,25 @@ export class FotosService {
     return [...existentes, ...(await this.etiquetasRepo.save(nuevas))];
   }
 
-  async update(id: number, { albumId, etiquetas, ...datos }: UpdateFotoDto) {
-    const foto = await this.findOne(id); // 404 si no existe
+  async update(
+    id: number,
+    { albumId, etiquetas, ...datos }: UpdateFotoDto,
+    usuario: { sub: number; rol: Rol },
+  ) {
+    const foto = await this.fotosRepo.findOne({
+      where: { id },
+      relations: { album: true, etiquetas: true, autor: true },
+    });
+    if (!foto) {
+      throw new NotFoundException(`Foto ${id} no encontrada`);
+    }
+    const esAutor = foto.autor?.id === usuario.sub;
+    const esAdmin = usuario.rol === Rol.ADMIN;
+    if (!esAutor && !esAdmin) {
+      throw new ForbiddenException(
+        'Solo el autor o un admin puede editar esta foto',
+      );
+    }
     Object.assign(foto, datos);
     if (albumId !== undefined) foto.album = { id: albumId } as Foto['album'];
     if (etiquetas) foto.etiquetas = await this.buscarOCrearEtiquetas(etiquetas);

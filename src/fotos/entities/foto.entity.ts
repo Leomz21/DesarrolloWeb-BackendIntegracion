@@ -9,6 +9,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Album } from '../../albumes/entities/album.entity.js';
+import { Usuario } from '../../usuarios/entities/usuario.entity.js';
 import { Etiqueta } from './etiqueta.entity.js';
 
 @Entity('fotos')
@@ -37,6 +38,10 @@ export class Foto {
     nullable: true,
   })
   album: Album | null;
+
+  // N:1  Cada foto tiene un autor (el usuario que la creó)
+  @ManyToOne(() => Usuario, { nullable: true, onDelete: 'SET NULL' })
+  autor: Usuario | null;
 
   // N:M  Una foto tiene muchas etiquetas y viceversa
   @ManyToMany(() => Etiqueta, (etiqueta) => etiqueta.fotos)
