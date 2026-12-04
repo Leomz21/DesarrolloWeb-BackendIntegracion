@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import type { DataSourceOptions } from 'typeorm';
 
 // Una sola configuración para la app y para la CLI de migraciones.
@@ -15,8 +16,8 @@ export function opcionesBD(env = process.env): DataSourceOptions {
           password: env.DB_PASSWORD,
           database: env.DB_NAME,
         }),
-    entities: [new URL('../**/*.entity.js', import.meta.url).pathname],
-    migrations: [new URL('../migrations/*.js', import.meta.url).pathname],
+    entities: [join(import.meta.dirname, '../**/*.entity.js')],
+    migrations: [join(import.meta.dirname, '../migrations/*.js')],
     synchronize: !produccion, // en producción, SOLO migraciones
     migrationsRun: produccion, // aplica migraciones pendientes al arrancar
   } as DataSourceOptions;
