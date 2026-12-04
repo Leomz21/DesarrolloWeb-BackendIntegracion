@@ -1,7 +1,9 @@
 import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AlbumesService } from './albumes.service.js';
 
-
+@ApiTags('albumes')
+@ApiBearerAuth()
 @Controller('albumes')
 export class AlbumesController {
   constructor(private readonly albumesService: AlbumesService) {}

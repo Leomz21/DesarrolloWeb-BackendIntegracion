@@ -15,18 +15,22 @@ import { FotosService } from './fotos.service.js';
 import { CreateFotoDto } from './dto/create-foto.dto.js';
 import { UpdateFotoDto } from './dto/update-foto.dto.js';
 import { QueryFotosDto } from './dto/query-fotos.dto.js';
-import { Roles, UsuarioActual } from '../auth/decorators.js';
+import { Public, Roles, UsuarioActual } from '../auth/decorators.js';
 import { Rol } from '../usuarios/entities/usuario.entity.js';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('fotos')
 @Controller('fotos') // ruta base: /fotos
 export class FotosController {
   constructor(private readonly fotosService: FotosService) {}
 
+  @Public() // la galería es pública: se puede ver sin iniciar sesión
   @Get()
   findAll(@Query() filtro: QueryFotosDto) {
     return this.fotosService.findAll(filtro);
   }
 
+  @ApiBearerAuth()
   @Post()
   create(
     @Body() dto: CreateFotoDto,
@@ -35,6 +39,7 @@ export class FotosController {
     return this.fotosService.create(dto, usuario.sub);
   }
 
+  @ApiBearerAuth()
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
@@ -44,6 +49,7 @@ export class FotosController {
     return this.fotosService.update(id, dto, usuario);
   }
 
+  @ApiBearerAuth()
   @Roles(Rol.ADMIN)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
